@@ -1,21 +1,19 @@
-# NeuroClass AI — Especificações Arquiteturais e Planos de Implementação
+# NeuroClass AI — Planos e Especificações Arquiteturais
 
-Esta pasta reúne os planos de implementação, arquitetura de software e contratos epistemológicos formalizados durante o ciclo de desenvolvimento do NeuroClass AI.
+Esta pasta contém os **3 planos Markdown versionados** no repositório. Todos os três arquivos estão disponíveis no GitHub; nenhum deles deve ser indicado como existente apenas no workspace local.
 
----
+## Inventário
 
-## Documentos
+| Arquivo | Versão | Papel | Situação |
+|---|---:|---|---|
+| [fase1_implementation_plan.md](./fase1_implementation_plan.md) | v1.0 | Plano original da Fase 1: extração, chunking e estruturação. | Histórico; versionado. |
+| [fase1_implementation_plan_revisado.md](./fase1_implementation_plan_revisado.md) | v2.0 | Revisão arquitetural com ênfase em integridade epistemológica e prevenção de alucinação. | Histórico; versionado. |
+| [fase1_implementation_plan_revisado2.md](./fase1_implementation_plan_revisado2.md) | v2.2 | Especificação arquitetural revisada do grafo conceitual, contratos e rastreabilidade. | Referência histórica/canônica da especificação da Fase 1; versionado. |
 
-| Arquivo | Versão | Descrição | Status no Repositório |
-| :--- | :---: | :--- | :---: |
-| [`fase1_implementation_plan_revisado2.md`](./fase1_implementation_plan_revisado2.md) | v2.2 | **Especificação canônica ativa:** Grafo conceitual concêntrico, contratos de tipagem, taxonomia de nós e rastreabilidade documental estrita. | **Vigente / Incluído** |
-| `fase1_implementation_plan_revisado.md` | v2.0 | Revisão arquitetural introduzindo rigor epistemológico e prevenção de alucinação. | Histórico (Acervo local) |
-| `fase1_implementation_plan.md` | v1.0 | Plano original de implementação da Fase 1 (extração, chunking, estruturação). | Histórico (Acervo local) |
+## Relação com o código atual
 
----
+Os planos registram decisões e requisitos na época em que foram escritos. **Eles não são, isoladamente, uma declaração da configuração atual do software.** Em particular, instruções antigas sobre credenciais no backend devem ser lidas como decisões históricas de projeto. Para o fluxo vigente de chave Gemini, prevalecem o código atual, o [README principal](../../README.md), o [AGENTS.md](../../AGENTS.md) e a seção BYOK do [dossiê técnico](../NEUROCLASS_AI_PROJECT_DOSSIER.md).
 
-## Relação com a Fase 2
+A implementação pedagógica C.R.E.A.R. descrita no código atual utiliza a sequência **Contextualizar → Relacionar → Explicar → Aplicar → Recuperar**.
 
-Os planos acima serviram de alicerce conceitual para a Fase 2 (Aprendizagem Cognitiva e Avaliação):
-- O grafo DAG e a classificação epistemológica (Fato Textual, Inferência, Extrapolação) foram estendidos para os motores cognitivos (`src/services/learning/masteryEngine.ts` e `src/services/learning/spacedRepetition.ts`).
-- As homologações empíricas e auditorias estão documentadas em [`docs/relatorios/`](../relatorios/README.md).
+Para homologações, auditorias e resultados experimentais, consulte o [índice de relatórios](../relatorios/README.md).
