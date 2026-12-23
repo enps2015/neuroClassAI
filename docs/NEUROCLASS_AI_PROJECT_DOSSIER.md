@@ -2,11 +2,13 @@
 # NEUROCLASS AI — AMBIENTE DE APRENDIZAGEM ASSISTIDA POR IA
 
 **Responsável pelo Projeto:** Eric Pimentel  
-**Data de Referência Técnica:** 16 de Novembro de 2026  
+**Data de Referência Técnica da implementação:** 16 de Novembro de 2026  
+**Data de reconciliação documental:** 23 de Dezembro de 2026  
 **Status do Projeto:** Fase 2 Consolidada / Protótipo Funcional Local-First / Tier 2 Experimental Integrado  
 **Repositório Oficial:** `https://github.com/enps2015/neuroClassAI.git`  
-**Branch de Consolidação:** `feature/fase2-aprendizagem-cognitiva`  
-**HEAD de Referência:** `987c2682e9878b180cca309735abd0e081e5b85a`  
+**Branch publicada:** `main`  
+**Branch de origem da consolidação:** `feature/fase2-aprendizagem-cognitiva`  
+**Commit de merge publicado:** `503725931313a8effe4c3f674c0b3ad5a7b130ed`  
 **Artefato de Evidência Experimental:** `docs/evidence/golden_dataset_run_1794846178874.json`
 
 ---
@@ -23,21 +25,22 @@ Os modelos de linguagem contemporâneos (LLMs), quando utilizados diretamente po
 3. **Ausência de rastreabilidade:** Respostas genéricas sem indicação de página, parágrafo ou trecho original que permitam ao estudante checar a fonte primária.
 4. **Passividade cognitiva:** O estudante consome respostas prontas em vez de ser estimulado a elaborar, sintetizar e recuperar ativamente os conceitos.
 
-O NeuroClass AI resolve essa lacuna implementando um **Tutor Cognitivo Fundamentado** integrado a um mecanismo de recuperação híbrida (RAG Léxico BM25 + Vetorial Denso), um contrato determinístico de citações estruturais e uma camada de auditoria semântica seletiva.
+O NeuroClass AI foi concebido para reduzir essas lacunas por meio de um **Tutor Cognitivo Fundamentado**. O repositório contém recuperação lexical BM25, componentes de busca vetorial densa e fusão híbrida, um contrato determinístico de citações estruturais e uma camada experimental de avaliação semântica seletiva. A presença desses componentes não equivale, por si só, à validação de ponta a ponta nem garante que toda resposta esteja fundamentada.
 
 ### 1.3 Público e contexto de utilização
 - **Público-alvo:** Estudantes de pós-graduação, graduação, pesquisadores e profissionais de áreas densas em evidências científicas (originalmente focado em Neurociências e Comportamento, estendido para 7 grandes áreas do conhecimento humano).
 - **Ambiente de uso:** Estudo individual no computador (desktop), sessões prolongadas de leitura, anotação e autoavaliação com privacidade estrita (modo BYOK — *Bring Your Own Key*).
 
 ### 1.4 Diferenciais pretendidos
-- **Confiabilidade Epistêmica em Duas Camadas:**
-  - *Tier 1 (Determinístico local):* Segmentação sintática de afirmações, detecção de sentenças sem citação e checagem de números/grandezas sem chamada a LLM.
-  - *Tier 2 (Semântico sob demanda):* Auditor cético acionado apenas pelo estudante para avaliar se o trecho citado sustenta a afirmação.
+- **Controles de fundamentação em duas camadas (com limites explícitos):**
+  - *Tier 1 (Determinístico local):* segmentação e checagens estruturais/numéricas limitadas; ausência de alerta não prova correção científica.
+  - *Tier 2 (Semântico sob demanda):* protótipo de avaliador baseado em LLM, acionado pelo estudante; produz uma classificação sujeita a erro e não certifica verdade científica.
+  - Nenhuma das camadas garante ausência de alucinações ou substitui revisão humana em contextos de alto impacto.
 - **Ciclo Metacognitivo C.R.E.A.R.:** Metodologia pedagógica estruturada em cinco estágios: *Contextualizar*, *Relacionar*, *Explicar* (técnica de Feynman), *Aplicar* (estudo de casos) e *Recuperar* (recuperação ativa com repetição espaçada FSRS).
 - **Zero Persistência Central de Credenciais:** As chaves de API do usuário nunca são gravadas em disco, cookies, localStorage ou IndexedDB, residindo exclusivamente em memória volátil de sessão.
 
 ### 1.5 Estado atual do desenvolvimento
-- **O que efetivamente funciona:**
+- **Componentes presentes no código e cobertos por testes ou registros históricos (isso não implica homologação integrada atual):**
   - Importação de PDFs com extração de texto, sumário hierárquico (TOC) e geração de miniaturas de página via PDF.js.
   - Armazenamento local-first em IndexedDB (`idb@8`) e contingência para pasta local (FileSystem Access API).
   - Indexação léxica BM25 pura com tokenização morfológica em português.
@@ -83,7 +86,7 @@ Abaixo, catalogamos os requisitos concebidos pelo projeto e seu estado verificad
 | **RF-04: Busca Vetorial Densa Local** | **Parcialmente Implementado** | Worker ONNX Runtime com `multilingual-e5-small`; fusão RRF implementada; pesado em navegadores sem WebAssembly SIMD acelerado. | `src/services/retrieval/workers/` |
 | **RF-05: Contrato Citações P3.1** | **Implementado** | Geração e validação de tags `[C#]`; expurgo de tags alucinadas; contagem no frontend. | `src/services/retrieval/tutorContextBuilder.ts` |
 | **RF-06: Verificação Tier 1** | **Implementado** | Segmentação por sentença, checagem de números factuais vs estruturais sem chamada a LLM. | `src/services/retrieval/claimSegmenter.ts` |
-| **RF-07: Avaliação Tier 2** | **Implementado** | Avaliação semântica opt-in via Gemini com tickets criptográficos em memória e serialização segura. | `src/services/ai/semanticGroundingEvaluator.ts` |
+| **RF-07: Avaliação Tier 2** | **Protótipo experimental integrado** | Avaliação semântica opt-in via Gemini, com tickets opacos temporários e validação de resposta estruturada. Ainda não validado como barreira confiável em produção. | `src/services/ai/semanticGroundingEvaluator.ts` |
 | **RF-08: Caderno de Estudos** | **Implementado** | Criação, edição e exportação Markdown; vinculação a páginas múltiplas e trechos citados. | `src/components/notebook/StudyNotebook.tsx` |
 | **RF-09: Ciclo C.R.E.A.R.** | **Implementado** | Cinco estágios cognitivos com modais dedicados de aplicação, explicação e recuperação. | `src/components/crear/` |
 | **RF-10: Repetição Espaçada FSRS** | **Implementado** | Algoritmo FSRS-6/7 matemático calculando estabilidade, dificuldade e agendamento de revisões. | `src/components/review/SpacedReviewModal.tsx` |
@@ -202,7 +205,7 @@ sequenceDiagram
 ### Limitações e Riscos do Mecanismo BYOK
 1. **Volatilidade Total:** Ao pressionar F5 (recarregar página) ou fechar a aba, a chave é imediatamente apagada da memória. O estudante precisa inseri-la novamente a cada nova sessão.
 2. **Segurança de Extensões do Navegador:** Como a chave transita na memória do JavaScript e nos cabeçalhos HTTP do `fetch`, extensões maliciosas com permissão de inspeção de rede instaladas no navegador do estudante poderiam interceptar o cabeçalho.
-3. **Restrições de API no Google Cloud:** Chaves do Google AI Studio com restrições manuais incorretas no Google Cloud Console (ex: selecionar "Gemini API" em vez de "Generative Language API") causam erro na borda (`ACCESS_TOKEN_TYPE_UNSUPPORTED`), exigindo suporte de configuração.
+3. **Erros de autenticação históricos:** Houve uma execução anterior por CLI que retornou `ACCESS_TOKEN_TYPE_UNSUPPORTED`. A causa raiz não foi confirmada; não atribuir o erro a um formato específico de chave ou a uma configuração específica de console sem nova evidência.
 
 ---
 
@@ -258,7 +261,7 @@ O desenvolvimento técnico do NeuroClass AI foi conduzido por missões sequencia
 - **Foco:** Validação empírica do Tier 2 contra o Golden Dataset canônico de 21 cenários congelados.
 - **Entregas:**
   - Adaptação do fluxo experimental para consumir a credencial BYOK ativa da interface em vez de requisições por `.env` ou CLI.
-  - Implementação do [GoldenDatasetModal.tsx](file:///home/anunnaki/Downloads/Pos_Neurociencias_Comportamento/neuroClassAI-work/src/components/experimental/GoldenDatasetModal.tsx) com trava de duas fases (executa obrigatoriamente GD-01 primeiro e exige autorização humana para os 20 casos restantes).
+  - Implementação do [GoldenDatasetModal.tsx](../src/components/experimental/GoldenDatasetModal.tsx) com trava de duas fases (executa obrigatoriamente GD-01 primeiro e exige autorização humana para os 20 casos restantes).
   - Execução bem-sucedida dos 21 cenários com o modelo real `gemini-3.5-flash-lite`.
 
 ---
@@ -317,7 +320,8 @@ A integridade do código foi validada em **16 de Novembro de 2026** por meio de 
 
 #### Auditoria de Tipos TypeScript (Lint Estático)
 - **Comando:** `npm run lint` (`tsc --noEmit`)
-- **Resultado:** **Falha estática documentada.** O compilador apontou 66 erros de tipagem estrita distribuídos em 17 arquivos.
+- **Resultado histórico em 16/11/2026:** **Falha estática documentada.** Naquela execução, o compilador apontou 66 erros de tipagem estrita distribuídos em 17 arquivos.
+  - **Estado atual:** essa contagem não foi reproduzida nesta reconciliação documental. A quantidade atual é desconhecida até executar novamente `npm run lint`; não assumir que continua em 66.
   - *Causa técnica:* O projeto utiliza `tsx` e `esbuild` para execução e empacotamento, os quais transpiliam TypeScript removendo anotações de tipo em tempo de execução sem interromper a execução do código. Existem pequenas incongruências históricas de nomes de propriedades (ex: `relationship` vs `relationshipType`, importações de tipos de `./rag` vs `./index` e ausência pontual da interface `EvidenceReference` em `aiClient.ts`).
   - *Decisão de governança:* Em obediência estrita à regra de não realizar alterações funcionais ou cosméticas desnecessárias, essas 66 pendências estáticas foram catalogadas honestamente como pendências técnicas a serem resolvidas no próximo ciclo de refatoração, sem mascaramento.
 
@@ -425,7 +429,7 @@ Abaixo está o registro detalhado caso a caso obtido na execução com o modelo 
 ### 11.1 A Anomalia do "Hiper-Ceticismo" (Tendência a CONTRADICTED)
 O dado empírico mais expressivo do experimento de 21 casos foi a tendência do avaliador a classificar afirmações com desvios metodológicos ou omissões como **`CONTRADICTED`** (12 ocorrências) quando o gabarito esperava `NOT_SUPPORTED` (4 ocorrências) ou `INSUFFICIENT_EVIDENCE` (0 ocorrências retornadas).
 - **Causa Analítica:** O modelo adota uma interpretação dialética estrita: quando um cientista escreve *"recomenda-se cautela absoluta"* e o tutor afirma *"está definitivamente provado"*, o modelo interpreta que o tutor contradiz a declaração do cientista, em vez de considerar a evidência meramente neutra ou insuficiente.
-- **Impacto no Aluno:** Essa característica torna o avaliador extremamente rigoroso e seguro contra alucinações (zero falsos positivos), porém severo com paráfrases didáticas que contenham simplificações de linguagem.
+- **Impacto observado nesta amostra:** Não houve aprovação binária indevida (`SUPPORTED`) nos 18 casos cujo gabarito não esperava suporte integral. Isso é um resultado exploratório dos 21 cenários construídos, não uma estimativa de segurança geral. O comportamento também foi conservador em algumas distinções entre `NOT_SUPPORTED`, `CONTRADICTED` e `INSUFFICIENT_EVIDENCE`.
 
 ### 11.2 O Erro Histórico `ACCESS_TOKEN_TYPE_UNSUPPORTED`
 Durante a Missão P3.2.2.2, a tentativa de executar o experimento por script de linha de comando (`run_experiment.ts`) lendo a variável `GEMINI_API_KEY` do `.env` falhou com erro HTTP 401 (`ACCESS_TOKEN_TYPE_UNSUPPORTED`).
@@ -445,7 +449,7 @@ Durante a Missão P3.2.2.2, a tentativa de executar o experimento por script de 
 Para que o NeuroClass AI atinja seu pleno potencial como produto de software educacional, o esforço futuro deve se concentrar prioritariamente no **produto principal do estudante**, evitando a criação de subfases especulativas:
 
 1. **Prioridade 1 — Validação Ponta a Ponta do Fluxo de Estudo:** Importar um livro real de 300 páginas em PDF, navegar pelos capítulos via sumário, formular dúvidas conceituais e verificar se a experiência de leitura e diálogo é fluida.
-2. **Prioridade 2 — Resolução das 66 Pendências de Tipagem TypeScript:** Harmonizar os contratos de tipos entre `src/types/index.ts` e `src/types/rag.ts` para que `npm run lint` (`tsc --noEmit`) passe com 0 erros.
+2. **Prioridade 2 — Reproduzir e resolver as pendências atuais de tipagem:** Executar `npm run lint`, registrar a contagem atual (a execução histórica de 16/11/2026 reportou 66 erros em 17 arquivos) e corrigir os problemas confirmados sem alterar comportamentos fora do escopo.
 3. **Prioridade 3 — Calibração de Sensibilidade do Tier 2:** Ajustar o prompt de sistema do avaliador para refinar a distinção entre extrapolação didática inofensiva (`NOT_SUPPORTED`) e contradição factual direta (`CONTRADICTED`), além de resgatar o reconhecimento de evidências truncadas (`INSUFFICIENT_EVIDENCE`).
 4. **Prioridade 4 — Testes de Carga na Busca Vetorial Densa Local:** Avaliar o impacto de memória RAM e processamento do worker ONNX (`multilingual-e5-small`) em laptops com hardware modesto durante a indexação de documentos volumosos.
 5. **Prioridade 5 — Validação de Usabilidade com Estudantes Reais:** Conduzir testes com estudantes de pós-graduação para medir a clareza dos alertas determinísticos e a utilidade pedagógica da verificação sob demanda.
@@ -485,6 +489,8 @@ npm test
 # Executar a suíte especializada do RAG e fundamentação Tier 1 / Tier 2
 npx tsx --test src/tests/golden_dataset_experiment.test.ts src/tests/rag_semantic_grounding.test.ts src/tests/rag_citations_contract.test.ts src/tests/rag_deterministic_grounding.test.ts
 
+> Observação: `npm test` executa a lista explícita de arquivos definida em `package.json`; as quatro suítes acima são chamadas separadas e não fazem parte automaticamente do script padrão.
+
 # Compilação e bundling de produção
 npm run build
 ```
@@ -519,5 +525,9 @@ Ao iniciar seus trabalhos, utilize estas perguntas para conduzir seu próprio di
 5. *O que deve ser simplificado ou temporariamente desativado para garantir máxima estabilidade e performance no navegador?*
 
 ---
-*Dossiê técnico finalizado e homologado em 16 de Novembro de 2026.*  
-*Projeto NeuroClass AI — Inteligência Artificial a Serviço da Aprendizagem Profunda.*
+### Nota de reconciliação documental — 23/12/2026
+- A consolidação foi publicada na branch `main` por meio do merge `503725931313a8effe4c3f674c0b3ad5a7b130ed`.
+- Esta atualização corrige divergências de documentação, inventários e links locais; não representa nova execução de testes, lint, build ou homologação funcional.
+- Para status atual de execução, reproduza os comandos e registre os resultados. Os números de teste e lint acima são históricos quando identificados como tal.
+
+*Dossiê técnico de referência do NeuroClass AI — implementação consolidada em 16/11/2026 e documentação reconciliada em 23/12/2026.*

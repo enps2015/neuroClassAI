@@ -1,127 +1,97 @@
 # NeuroClass AI
 
-Plataforma educacional multimodal de alto rigor científico e tutoria cognitiva, fundamentada no método pedagógico **C.R.E.A.R.** (Contextualizar, Relacionar, Explicar, Aplicar e Recuperar) e em princípios de aprendizagem e neurociência.
+Plataforma educacional multimodal de aprendizagem assistida por IA, fundamentada em princípios de neurociência, aprendizagem ativa e no ciclo pedagógico **C.R.E.A.R.**: **Contextualizar, Relacionar, Explicar, Aplicar e Recuperar**.
 
-O NeuroClass AI transcende a função de um leitor de PDFs ou chatbot convencional. Trata-se de um ambiente integrado para estudo profundo, mapeamento epistemológico de conceitos, visualização de redes conceituais e grafos acíclicos de pré-requisitos (DAG), caderno de estudos contextualizado e tutoria socrática.
+A proposta é transformar documentos do próprio estudante — especialmente PDFs, apostilas e artigos — em um ambiente de estudo com leitura, recuperação contextual de evidências, tutoria, anotações e atividades metacognitivas. O repositório contém uma implementação avançada, mas ainda não representa um produto validado em produção com uma amostra representativa de estudantes.
 
----
+## 1. Arquitetura em resumo
 
-## 1. Arquitetura do Sistema
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Motion e Lucide.
+- **Documentos:** PDF.js, extração de texto e estrutura documental (TOC), miniaturas e fluxo de OCR local via Tesseract.js.
+- **Persistência local:** IndexedDB (idb) e adaptadores para workspace/pasta local, conforme suporte do navegador.
+- **Recuperação:** BM25 lexical, componentes de busca vetorial densa local com Transformers.js/ONNX Runtime Web e fusão RRF. A busca densa ainda requer validação de desempenho em hardware modesto.
+- **Tutor:** backend Node.js/Express com SDK oficial @google/genai, contexto recuperado e contrato de citações estruturais [C1], [C2].
+- **Aprendizagem:** Caderno de Estudos, módulos de autoexplicação, ciclo C.R.E.A.R., domínio cognitivo e repetição espaçada FSRS.
+- **Voz:** reconhecimento de fala (STT) e síntese de voz (TTS), com limitações descritas no dossiê.
+- **Confiabilidade:** checagens determinísticas Tier 1 e avaliação semântica Tier 2 sob demanda, ainda experimental.
 
-A plataforma opera em arquitetura full-stack integrada (TypeScript):
+Consulte o [dossiê técnico e handoff](docs/NEUROCLASS_AI_PROJECT_DOSSIER.md) para inventário por componente, limitações e histórico.
 
-- **Frontend:** React 19, Vite 8, Tailwind CSS 4, Motion, Lucide Icons, PDF.js (`pdfjs-dist@4.10.38`), IDB (`idb@8`).
-  - **Quadro Didático (SVG):** Visualização concêntrica com alternância entre Rede Conceitual e DAG de Pré-requisitos.
-  - **Tutor Cognitivo com Voz Multimodal:** Assistente socrático contextualizado com diálogo bidirecional por texto e voz (STT contínuo, fallback de gravação via MediaRecorder e transcrição Gemini, VU meter de headset, síntese TTS a 1.15x com seletor de velocidade e sanitização estrita de Markdown/LaTeX/emojis).
-  - **Caderno de Estudos:** Anotações sincronizadas com trechos literais e páginas de documentos.
-  - **Persistência Local (IndexedDB):** Stores dedicadas (`documents`, `analyses`, `notes`, `chat_sessions`, `file_blobs`) com cálculo pré-transacional de cota e exportação JSON.
-  - **Resiliência de Cliente:** Padrão *Circuit Breaker* (`AIServiceHealth`) com backoff exponencial e proteção contra sobrecarga de cota.
-- **Backend:** Node.js, Express 4, `@google/genai` (SDK oficial).
-  - Intermediação segura de todas as chamadas de IA (BYOK-only em produção).
-  - Proxy streaming de síntese de voz `/api/voice/tts` (Google Cloud Neural2 + fallback universal sem dependências externas) e endpoint multimodal `/api/voice/transcribe`.
-  - Failover automático multi-modelo: `gemini-3.8-flash` (primário) ➔ `gemini-3.5-flash` ➔ `gemini-3.1-flash-lite`.
-  - Servidor dedicado para o worker do PDF.js com cabeçalho estrito de JavaScript (`application/javascript`).
-  - Suporte a payload multimodal ampliado para documentos extensos (300+ páginas).
+## 2. Requisitos de ambiente
 
----
+- Node.js >=20.19.0 (o relatório de ambiente registra homologação em Node 24).
+- npm >=10.
+- Navegador moderno com IndexedDB, Web Workers e ES2022.
 
-## 2. Requisitos de Ambiente
+O projeto utiliza npm como gerenciador de pacotes. O package-lock.json é a referência de resolução de dependências.
 
-- **Node.js:** Versão `>= 20.19.0` (homologado na `v24.19.0`).
-- **npm:** Versão `>= 10.x` (homologado na `11.17.0`). **O `npm` é o único gerenciador de pacotes oficial do projeto.**
-- **Navegador:** Suporte a IndexedDB, Web Workers e ES2022.
+## 3. Instalação e execução local
 
----
+```bash
+git clone https://github.com/enps2015/neuroClassAI.git
+cd neuroClassAI
+npm install
+npm run dev
+```
 
-## 3. Instalação Local
+Acesse http://localhost:3000.
 
-1. Clone o repositório e acerte o diretório:
-   ```bash
-   git clone https://github.com/enps2015/neuroClassAI.git
-   cd neuroClassAI
-   ```
+Para build e execução do bundle:
 
-2. Instale as dependências exclusivamente via **npm**:
-   ```bash
-   npm install
-   ```
-   > [!NOTE]
-   > O arquivo `package-lock.json` é a única fonte canônica de resolução determinística de dependências do repositório.
+```bash
+npm run build
+npm start
+```
 
----
+## 4. Chave Gemini — fluxo BYOK implementado
 
-## 4. Configuração Segura da Gemini API
+O fluxo normal de uso pelo estudante é **Bring Your Own Key (BYOK)**:
 
-A chave de acesso à API do Gemini deve permanecer **exclusivamente no ambiente local do backend** e nunca ser exposta ao cliente web ou comitada no Git.
+1. O estudante insere a própria chave Gemini pela interface da aplicação (Configurações/Conectar Gemini).
+2. O frontend mantém a chave em uma variável de memória de execução (inMemoryApiKey), sem persistência intencional em localStorage, sessionStorage, cookies ou IndexedDB.
+3. As chamadas ao backend local enviam a chave no cabeçalho HTTP x-gemini-api-key.
+4. O backend resolve a chave por requisição e encaminha a chamada ao Gemini.
 
-1. Crie o arquivo `.env` na raiz do projeto a partir do exemplo fornecido:
-   ```bash
-   cp .env.example .env
-   ```
+Consequências e limites:
+- Ao recarregar a página ou encerrar a sessão, a chave em memória é perdida e precisa ser informada novamente.
+- A chave transita pelo contexto do navegador e pelo cabeçalho de requisição; extensões com permissões amplas ou ferramentas de inspeção do próprio navegador podem ter acesso a dados da sessão.
+- Em produção, o servidor exige BYOK e não usa GEMINI_API_KEY como fallback.
+- Existe um modo administrado opcional apenas em desenvolvimento/self-hosted não produtivo. Ele exige habilitação explícita por configuração (ALLOW_MANAGED_KEY_MODE=true, AI_KEY_MODE=managed e GEMINI_API_KEY). Não é o fluxo normal do estudante e não pode ser habilitado em produção.
+- Nunca cole credenciais em issues, chats, logs ou commits. Nunca versione arquivos .env.
 
-2. Defina sua chave no `.env`:
-   ```env
-   GEMINI_API_KEY="sua_chave_aqui"
-   ```
+O arquivo .env.example é referência de configuração de ambiente e não substitui o fluxo BYOK da interface descrito acima.
 
-> [!NOTE]
-> O arquivo `.env` é estritamente ignorado pelo `.gitignore`. Caso a chave não esteja configurada, o servidor operará em modo de demonstração local, permitindo o uso completo do catálogo de materiais pré-carregados (`DEMO_MATERIALS`).
+## 5. Testes e comandos de validação
 
----
+```bash
+npm test
+npm run lint
+npm run build
+```
 
-## 5. Comandos de Execução e Testes
+**Importante:** o script npm test executa a lista explícita de arquivos definida em package.json; não executa automaticamente todo arquivo *.test.ts do repositório. As suítes especializadas de RAG/citações/fundamentação possuem comando adicional documentado no dossiê.
 
-- **Ambiente de Desenvolvimento:**
-  ```bash
-  npm run dev
-  ```
-  Inicia o backend Express com o Vite em modo middleware na porta `3000` (`http://localhost:3000`).
+O comando npm run lint executa tsc --noEmit (checagem de tipos, não ESLint). O dossiê registra uma execução histórica com 66 erros de tipagem em 16/11/2026; a quantidade atual só deve ser declarada após nova execução.
 
-- **Checagem de Tipos TypeScript (Lint):**
-  ```bash
-  npm run lint
-  ```
-  Executa `tsc --noEmit` para validação estática estrita.
+No estado documental desta revisão (23/12/2026), não foi encontrado workflow em .github/workflows/ nem check obrigatório configurado para main. Portanto, não se deve presumir que os comandos acima tenham sido executados automaticamente no GitHub Actions para cada commit.
 
-- **Build de Produção (Frontend SPA + Backend Node.js):**
-  ```bash
-  npm run build
-  ```
-  Compila o bundle frontend via Vite em `dist/` e transpila o servidor backend via esbuild em `server.js` (ESM / Node 22).
+## 6. Status e limites conhecidos
 
-- **Inicialização em Produção:**
-  ```bash
-  npm start
-  ```
-  Inicia o servidor de produção compilado (`node server.js`), servindo os arquivos estáticos de `dist/` e os endpoints de API.
+- **Fase 1:** existe relatório de homologação datado de 06/11/2026. Isso registra a homologação daquele ciclo; não equivale a certificação de produção ou validação contínua.
+- **Fase 2:** os módulos de aprendizagem cognitiva estão presentes no código e possuem relatórios/testes próprios. A jornada integral do estudante ainda requer validação ponta a ponta reproduzível e testes com usuários reais.
+- **Tier 1:** valida referências estruturais e executa alertas determinísticos limitados. Ausência de alerta não prova correção científica.
+- **Tier 2:** protótipo experimental opt-in. No Golden Dataset de 21 casos, houve concordância exata de status em 13/21 (61,9%), de relacionamento em 12/21 (57,1%) e concordância integral em 11/21 (52,4%). A análise binária SUPPORTED versus não-SUPPORTED coincidiu com o gabarito nos 21 casos dessa amostra construída; isso não demonstra 100% de confiabilidade geral nem imunidade contra alucinações.
+- **Busca vetorial, OCR e voz:** têm limitações de desempenho/escopo registradas no dossiê. A integração nativa duplex Gemini Live não está implementada.
 
-- **Suíte de Testes Automatizados:**
-  ```bash
-  npm test
-  ```
-  Executa a suíte de testes de integridade, regressão, BYOK e onboarding via runner nativo do Node.js (`src/tests/*.test.ts`).
+Não anunciar o NeuroClass AI como infalível, certificado contra alucinações ou validado em produção com base nos testes atuais.
 
-- **Limpeza de Artefatos Compilados:**
-  ```bash
-  npm run clean
-  ```
-  Remove os diretórios e arquivos de compilação temporários (`dist/`, `server.js`).
+## 7. Documentação e evidências
 
----
+- [Dossiê técnico completo e handoff](docs/NEUROCLASS_AI_PROJECT_DOSSIER.md)
+- [Índice geral da documentação](docs/README.md)
+- [Índice dos planos](docs/planos/README.md)
+- [Índice dos 43 relatórios técnicos](docs/relatorios/README.md)
+- [Índice das 48 evidências visuais](docs/evidencias/README.md)
+- [JSON bruto do Golden Dataset — 21 casos](docs/evidence/golden_dataset_run_1794846178874.json)
 
-## 6. Documentação Técnica Homologada
-
-- **[Dossier Técnico Completo e Handoff do Projeto](docs/NEUROCLASS_AI_PROJECT_DOSSIER.md)** *(Documento canônico consolidado com arquitetura, auditoria, experimento real Tier 2 e roadmap técnico)*
-- [Índice Geral de Documentação Técnica](docs/README.md)
-- [Índice de Relatórios Técnicos e Homologações](docs/relatorios/README.md)
-- [Relatório de Homologação da Fase 1 (06/11/2026)](docs/relatorios/Relatorio_Fase1_NeuroClass_AI_2026-11-06.md)
-- [Relatório de Segurança e Homologação da Fase 2 (BYOK-Only)](docs/relatorios/relatorio_bloqueio_modo_administrado_producao.md)
-- [Relatório de Homologação: Interação por Voz, Acessibilidade e Tutoria Ativa](docs/relatorios/relatorio_homologacao_interacao_voz_e_acessibilidade.md)
-- [Especificação Arquitetural e Grafo Epistemológico (v2.2)](docs/planos/fase1_implementation_plan_revisado2.md)
-- [Catálogo de Evidências Visuais da Jornada](docs/evidencias/README.md)
-
-### Status do Projeto (Novembro/2026)
-- **Fase 1 (Preservação e Grafo Epistemológico):** 100% homologada e estável em produção.
-- **Fase 2 (Aprendizagem Cognitiva & Metacognição C.R.E.A.R.):** Funcional e integrada com BYOK em modo de desenvolvimento.
-- **Tier 1 (Grounding Determinístico):** Em produção com verificação exata de citações e tolerância zero a fabricações.
-- **Tier 2 (Avaliador Semântico com IA):** Protótipo experimental validado contra Golden Dataset com IA real (`gemini-3.5-flash-lite`), demonstrando 100% de segurança contra alucinações (zero falsos positivos). Detalhes no [Dossier Técnico](docs/NEUROCLASS_AI_PROJECT_DOSSIER.md).
+A documentação registra o que foi projetado, o que aparece implementado no código, o que foi testado e o que continua sem validação suficiente. Relatórios históricos descrevem o estado observado na data de sua emissão e não substituem a inspeção do código atual.

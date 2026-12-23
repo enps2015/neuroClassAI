@@ -1,5 +1,7 @@
 # NEUROCLASS AI — RELATÓRIO DE IMPLEMENTAÇÃO DO MARCO 2C
 **Missão 2C: Implementação do Ciclo Pedagógico C.R.E.A.R. Integrado**
+
+> **Definição canônica utilizada pelo código:** C.R.E.A.R. = **Contextualizar, Relacionar, Explicar, Aplicar e Recuperar**. A sequência corresponde aos cinco estágios descritos neste relatório e em `src/services/learning/crearCycleService.ts`.
 **Data:** 08/11/2026
 **Workspace Oficial:** `/home/anunnaki/Downloads/Pos_Neurociencias_Comportamento/neuroClassAI-work`
 **Branch de Trabalho:** `feature/fase2-aprendizagem-cognitiva`
